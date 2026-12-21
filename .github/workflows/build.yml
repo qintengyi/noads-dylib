@@ -6,13 +6,13 @@ on:
       runner:
         description: "Runner label"
         required: false
-        default: "macos-14"
+        default: "xcode-27"
   push:
     branches: [main, master]
 
 jobs:
   build:
-    runs-on: ${{ github.event.inputs.runner || 'macos-14' }}
+    runs-on: ${{ github.event.inputs.runner || 'xcode-27' }}
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
@@ -34,3 +34,4 @@ jobs:
           name: libNoAds
           path: libNoAds.dylib
           retention-days: 30
+
