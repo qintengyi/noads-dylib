@@ -92,13 +92,20 @@ static BOOL containsAny(NSString *haystack, NSArray<NSString *> *needles) {
 }
 
 static BOOL selectorLooksLikeTrigger(NSString *sel) {
+    // Initialisation is deliberately absent: killing `+startWithAppID:` leaves
+    // the SDK half-built and some apps then touch a nil manager. Let it init,
+    // only stop the ad slots from being filled and shown.
     static NSArray *prefixes;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        prefixes = @[ @"load", @"present", @"show", @"start", @"request", @"prepare",
-                      @"play", @"display", @"preload", @"cache", @"fetch", @"refresh",
-                      @"render", @"attach", @"open" ];
+        prefixes = @[ @"load", @"request", @"fetch", @"preload", @"cache",
+                      @"present", @"show", @"display", @"play", @"render", @"attach" ];
     });
+    // Rewarded video is a feature, not an interruption: apps hand out coins,
+    // revives and unlocks through it. Neutralising it looks like a broken
+    // button, so those selectors are left working.
+    if ([sel rangeOfString:@"eward"].location != NSNotFound) return NO;
+    if ([sel hasPrefix:@"will"] || [sel hasPrefix:@"did"]) return NO;
     for (NSString *p in prefixes) {
         if ([sel hasPrefix:p]) return YES;
     }
