@@ -1,0 +1,31 @@
+name: build-dylib
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Compile arm64 dylib
+        run: |
+          set -eux
+          xcrun --sdk iphoneos clang \
+            -arch arm64 -miphoneos-version-min=13.0 \
+            -dynamiclib -fobjc-arc -O2 -Wall \
+            -o libNoAds.dylib NoAds.m \
+            -framework Foundation -framework UIKit
+          file libNoAds.dylib
+          xcrun llvm-objdump --macho --private-headers libNoAds.dylib | sed -n '1,60p'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libNoAds
+          path: libNoAds.dylib
+          retention-days: 30
